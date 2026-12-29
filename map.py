@@ -1,5 +1,5 @@
 import pygame, sys, json
-
+import os
 pygame.init()
 
 
@@ -14,6 +14,9 @@ GRAY = (30, 30, 30)
 WHITE = (255, 255, 255)   
 FAKE_COLOR = (200, 200, 200)
 
+SPIKE_COLOR = (255, 60, 60) 
+GOAL_COLOR = (50, 220, 100) 
+
 screen = pygame.display.set_mode((WIDTH, HEIGHT))
 pygame.display.set_caption("Editor") 
 
@@ -26,7 +29,10 @@ class Builder():
     self.grid = self.building_grid() 
     self.selected_tile = 1 
   
-  def building_grid(self):
+  def building_grid(self, filename='level.json'):
+    if os.path.exists(filename):
+      with open(filename, 'r') as file:
+        return json.load(file)['map']
     return [[0 for _ in range(self.cols)] for _ in range(self.rows)] 
   
   def handle_mouse(self):
@@ -54,6 +60,10 @@ class Builder():
           pygame.draw.rect(surface, WHITE, rect)
         elif tile==2:
           pygame.draw.rect(surface, FAKE_COLOR, rect) 
+        elif tile == 3:
+          pygame.draw.rect(surface, SPIKE_COLOR, rect)
+        elif tile == 4:
+          pygame.draw.rect(surface, GOAL_COLOR, rect) 
           
         pygame.draw.rect(surface, GRAY, rect, 1) 
         
@@ -64,6 +74,8 @@ class Builder():
         '0': 'empty_black',
         '1': 'solid_ground',
         '2': 'fake_cheat_ground',
+        '3': 'spike',
+        '4': 'goal_door'
       },
       'map': self.grid
     }
@@ -87,6 +99,12 @@ while True:
       elif event.key == pygame.K_2:
         editor.selected_tile = 2
         print("Cheating_right")
+      elif event.key == pygame.K_3:
+        editor.selected_tile = 3
+        print('spikes')
+      elif event.key == pygame.K_4:
+        editor.selected_tile = 4
+        print('goal') 
       elif event.key == pygame.K_s:
         editor.save_map()  
     
