@@ -27,7 +27,7 @@ class Builder():
     self.selected_tile = 1 
   
   def building_grid(self):
-    return [[0 for _ in range(WIDTH)] for _ in range(HEIGHT)] 
+    return [[0 for _ in range(self.cols)] for _ in range(self.rows)] 
   
   def handle_mouse(self):
     mouse_buttons = pygame.mouse.get_pressed() 

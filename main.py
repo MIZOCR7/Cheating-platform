@@ -7,8 +7,10 @@ pygame.init()
 WIDTH = 1280
 HEIGHT = 720 
 
-screen = pygame.display.set_mode((WIDTH, HEIGHT))
+screen = pygame.display.set_mode((WIDTH, HEIGHT)) 
 pygame.display.set_caption("Cheating Game") 
+
+clock = pygame.time.Clock() 
 
 
 def load_map(filename='level.json'):
@@ -19,11 +21,27 @@ map_data = load_map()
 tile_size = map_data['tile_size'] 
 grid = map_data['map'] 
 
-player = Player()
 
+solid_tiles = []
+fake_tiles = []
+
+for row_index, row in enumerate(grid):
+  for col_index, tile_id in enumerate(row):
+    x = col_index * tile_size
+    y = row_index * tile_size 
+    if tile_id == 1:
+      solid_tiles.append(pygame.Rect(x, y, tile_size, tile_size))
+    if tile_id == 2:
+      fake_tiles.append(pygame.Rect(x, y, tile_size, tile_size)) 
+
+
+player = Player(50,50) 
+ 
 
 def main():
+  
   while True:
+    clock.tick(60) 
     for event in pygame.event.get():
       if event.type == pygame.QUIT or (event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE):
         pygame.quit()
@@ -31,19 +49,13 @@ def main():
     
     screen.fill((0,0,255)) 
     
-    for row_index, row in enumerate(grid):
-      for col_index, tile_id in enumerate(row):
-        x = col_index * tile_size
-        y = row_index * tile_size 
-        
-        if tile_id == 1:
-          color = (255, 255 ,255)
-        elif tile_id == 2:
-          color = (255,0,255)
-        else:
-          color = (34, 139, 34)  
-        
-        pygame.draw.rect(screen, color, (x, y, tile_size, tile_size)) 
+    for tile in solid_tiles:
+      pygame.draw.rect(screen, (255, 255, 255), tile)
+    for tile in fake_tiles:
+      pygame.draw.rect(screen, (255, 0, 255), tile) 
+       
+    player.update(screen, solid_tiles) 
+      
     
   
     pygame.display.update() 
